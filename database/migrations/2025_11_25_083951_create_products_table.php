@@ -13,10 +13,12 @@ return new class extends Migration
     {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->decimal('price',10, 2);
-            $table->string('image')->nullable();
-            $table->text('description')->nullable();
+            $table->foreignId('kategori_id')->constrained('categories')->onDelete('cascade');
+            $table->string('nama');
+            $table->text('deskripsi')->nullable();
+            $table->decimal('harga', 15, 2);
+            $table->integer('stok')->default(0);
+            $table->string('gambar');
             $table->timestamps();
         });
     }

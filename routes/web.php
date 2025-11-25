@@ -1,18 +1,27 @@
 <?php
+use App\Http\Controllers\FrontController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\LoginController;
-use App\Http\Controllers\Productcontroller;
+Route::get('/', [FrontController::class,'home'])->name('products.index');
+Route::get('/products/{product}', [FrontController::class,'show'])->name('products.show');
 
+Route::get('/login',[AuthController::class,'showLogin'])->name('login.form');
+Route::post('/login',[AuthController::class,'login'])->name('login');
+Route::post('/logout',[AuthController::class,'logout'])->name('logout');
 
-Route::get('/login', [LoginController::class, 'show'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-// Route untuk daftar produk
-Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-// Route untuk detail produk
-Route::get('/products/{id}', [ProductController::class, 'show'])->name('products.show');
-// ... routes lainnya (misalnya cart dari sebelumnya)
+Route::get('/register',[AuthController::class,'showRegister'])->name('register.form');
+Route::post('/register',[AuthController::class,'register'])->name('register.store');
 
+Route::middleware('auth')->group(function(){
+    Route::get('/cart',[CartController::class,'index'])->name('cart.index');
+    Route::post('/cart/add',[CartController::class,'add'])->name('cart.add');
+    Route::post('/cart/remove',[CartController::class,'remove'])->name('cart.remove');
+});
 
-
+Route::middleware(['auth','admin'])->prefix('admin')->group(function(){
+    Route::resource('categories', AdminCategoryController::class);
+    Route::resource('products', AdminProductController::class);
+});
